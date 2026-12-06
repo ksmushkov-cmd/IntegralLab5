@@ -51,7 +51,6 @@ namespace IntegralLab5
             rtbLog.AppendText("График построен. Теперь вы можете нажать «Рассчитать интеграл».\r\n");
         }
 
-        // ==================== РАСЧЕТ ИНТЕГРАЛА ====================
 
         private void menuCalc_Click(object sender, EventArgs e)
         {
@@ -120,7 +119,6 @@ namespace IntegralLab5
             DrawPlot(a, b, best.n, best.method);
         }
 
-        // ==================== ЗАГРУЗКА ДАННЫХ ====================
 
         private void menuLoadExcel_Click(object sender, EventArgs e)
         {
@@ -154,7 +152,6 @@ namespace IntegralLab5
                     var table = result.Tables[0];
 
                     // Ожидаем, что в первой строке: Функция, a, b, eps
-                    // Или (если есть заголовки) во второй строке.
                     int startRow = 0;
                     if (table.Rows.Count > 0 && table.Rows[0][0].ToString().ToLower().Contains("func"))
                         startRow = 1;
@@ -257,7 +254,6 @@ namespace IntegralLab5
 
         private void menuExit_Click(object sender, EventArgs e) => Close();
 
-        // ==================== ВАЛИДАЦИЯ И МЕТОДЫ ====================
 
         private static void ShowErr(string msg) => MessageBox.Show(msg, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
@@ -355,7 +351,6 @@ namespace IntegralLab5
             return (n, prev, false);
         }
 
-        // ==================== ГРАФИКА ====================
 
         private void DrawPlot(double a, double b, int n, string method)
         {
@@ -366,7 +361,7 @@ namespace IntegralLab5
             {
                 g.Clear(Color.White);
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                const int pad = 45;
+                const int pad = 50;
                 int plotW = w - 2 * pad, plotH = h - 2 * pad;
 
                 double xmin = a, xmax = b, fmin = double.MaxValue, fmax = double.MinValue;
@@ -386,15 +381,11 @@ namespace IntegralLab5
                 Func<double, float> X = x => (float)(pad + (x - xmin) / (xmax - xmin) * plotW);
                 Func<double, float> Y = y => (float)(h - pad - (y - fmin) / (fmax - fmin) * plotH);
 
-                using (var axis = new Pen(Color.Gray))
-                {
-                    float y0 = Y(0);
-                    if (y0 >= pad && y0 <= h - pad) g.DrawLine(axis, pad, y0, w - pad, y0);
-                    float x0 = X(0);
-                    if (x0 >= pad && x0 <= w - pad) g.DrawLine(axis, x0, pad, x0, h - pad);
-                }
+                // 1. Отрисовка сетки и осей с числами
+                DrawGridAndAxes(g, X, Y, xmin, xmax, fmin, fmax, pad, w, h);
 
-                if (n > 0) // Рисуем разбиения только если есть n
+                // 2. Столбики разбиения (если есть n)
+                if (n > 0)
                 {
                     double hstep = (b - a) / n;
                     using (var barPen = new Pen(Color.FromArgb(120, Color.SteelBlue)))
@@ -414,6 +405,7 @@ namespace IntegralLab5
                     }
                 }
 
+                // 3. График функции
                 using (var curve = new Pen(Color.DarkRed, 2))
                 {
                     PointF? prev = null;
@@ -446,7 +438,7 @@ namespace IntegralLab5
             {
                 g.Clear(Color.White);
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                const int pad = 45;
+                const int pad = 50;
                 int plotW = w - 2 * pad, plotH = h - 2 * pad;
 
                 double fmin = double.MaxValue, fmax = double.MinValue;
@@ -466,12 +458,10 @@ namespace IntegralLab5
                 Func<double, float> X = x => (float)(pad + (x - a) / (b - a) * plotW);
                 Func<double, float> Y = y => (float)(h - pad - (y - fmin) / (fmax - fmin) * plotH);
 
-                using (var axis = new Pen(Color.Gray))
-                {
-                    float y0 = Y(0);
-                    if (y0 >= pad && y0 <= h - pad) g.DrawLine(axis, pad, y0, w - pad, y0);
-                }
+                // 1. Отрисовка сетки и осей с числами
+                DrawGridAndAxes(g, X, Y, a, b, fmin, fmax, pad, w, h);
 
+                // 2. График функции
                 using (var curve = new Pen(Color.DarkRed, 2))
                 {
                     PointF? prev = null;
@@ -486,6 +476,7 @@ namespace IntegralLab5
                     }
                 }
 
+                // 3. История: для каждого метода рисуем n, n/2, n/4
                 int yText = 8;
                 using (var font = new Font("Segoe UI", 8))
                 {
@@ -518,6 +509,60 @@ namespace IntegralLab5
                 }
             }
             pictureBox1.Image = bmp;
+        }
+
+        // Вспомогательный метод для сетки и подписей осей
+        private void DrawGridAndAxes(Graphics g, Func<double, float> X, Func<double, float> Y,
+            double minX, double maxX, double minY, double maxY, int pad, int w, int h)
+        {
+            using (var gridPen = new Pen(Color.FromArgb(230, 230, 230), 1))
+            using (var axisPen = new Pen(Color.Gray, 2))
+            using (var font = new Font("Segoe UI", 8))
+            using (var textBrush = new SolidBrush(Color.Black))
+            {
+                double stepX = FindNiceStep(maxX - minX, 10);
+                double stepY = FindNiceStep(maxY - minY, 10);
+
+                // Линии сетки и подписи по X
+                for (double x = Math.Ceiling(minX / stepX) * stepX; x <= maxX; x += stepX)
+                {
+                    float px = X(x);
+                    g.DrawLine(gridPen, px, pad, px, h - pad);
+                    string label = x.ToString("0.##");
+                    SizeF size = g.MeasureString(label, font);
+                    g.DrawString(label, font, textBrush, px - size.Width / 2, h - pad + 5);
+                }
+
+                // Линии сетки и подписи по Y
+                for (double y = Math.Ceiling(minY / stepY) * stepY; y <= maxY; y += stepY)
+                {
+                    float py = Y(y);
+                    g.DrawLine(gridPen, pad, py, w - pad, py);
+                    string label = y.ToString("0.##");
+                    SizeF size = g.MeasureString(label, font);
+                    g.DrawString(label, font, textBrush, pad - size.Width - 5, py - size.Height / 2);
+                }
+
+                // Главные оси (X=0 и Y=0)
+                float y0 = Y(0);
+                if (y0 >= pad && y0 <= h - pad) g.DrawLine(axisPen, pad, y0, w - pad, y0);
+                float x0 = X(0);
+                if (x0 >= pad && x0 <= w - pad) g.DrawLine(axisPen, x0, pad, x0, h - pad);
+            }
+        }
+
+        // Метод подбора "красивого" шага (1, 2, 5, 10...)
+        private double FindNiceStep(double range, int targetSteps)
+        {
+            double rawStep = range / targetSteps;
+            double mag = Math.Pow(10, Math.Floor(Math.Log10(rawStep)));
+            double norm = rawStep / mag;
+            double niceNorm = 1;
+            if (norm > 5) niceNorm = 10;
+            else if (norm > 2) niceNorm = 5;
+            else if (norm > 1) niceNorm = 2;
+
+            return niceNorm * mag;
         }
     }
 }

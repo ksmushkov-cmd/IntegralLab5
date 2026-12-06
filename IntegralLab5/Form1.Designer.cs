@@ -6,8 +6,12 @@
 
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem menuFile;
+        private System.Windows.Forms.ToolStripMenuItem menuLoadExcel;
+        private System.Windows.Forms.ToolStripMenuItem menuLoadGoogle;
         private System.Windows.Forms.ToolStripMenuItem menuRandom;
         private System.Windows.Forms.ToolStripMenuItem menuExit;
+
+        private System.Windows.Forms.ToolStripMenuItem menuBuildGraph;
         private System.Windows.Forms.ToolStripMenuItem menuCalc;
         private System.Windows.Forms.ToolStripMenuItem menuClear;
         private System.Windows.Forms.ToolStripMenuItem menuHistory;
@@ -41,8 +45,12 @@
         {
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.menuFile = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuLoadExcel = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuLoadGoogle = new System.Windows.Forms.ToolStripMenuItem();
             this.menuRandom = new System.Windows.Forms.ToolStripMenuItem();
             this.menuExit = new System.Windows.Forms.ToolStripMenuItem();
+
+            this.menuBuildGraph = new System.Windows.Forms.ToolStripMenuItem();
             this.menuCalc = new System.Windows.Forms.ToolStripMenuItem();
             this.menuClear = new System.Windows.Forms.ToolStripMenuItem();
             this.menuHistory = new System.Windows.Forms.ToolStripMenuItem();
@@ -66,40 +74,43 @@
             this.rtbLog = new System.Windows.Forms.RichTextBox();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
 
-            // ===== menuStrip1 =====
+            // === menuStrip1 ===
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.menuFile, this.menuCalc, this.menuClear, this.menuHistory });
+                this.menuFile, this.menuBuildGraph, this.menuCalc, this.menuClear, this.menuHistory });
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
-            this.menuStrip1.Name = "menuStrip1";
             this.menuStrip1.Size = new System.Drawing.Size(1100, 24);
 
-            // ===== menuFile =====
+            // === Меню "Файл" ===
             this.menuFile.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.menuRandom, this.menuExit });
-            this.menuFile.Name = "menuFile";
+                this.menuLoadExcel, this.menuLoadGoogle, this.menuRandom, this.menuExit });
             this.menuFile.Text = "Файл";
 
-            this.menuRandom.Name = "menuRandom";
+            this.menuLoadExcel.Text = "Загрузить из Excel";
+            this.menuLoadExcel.Click += new System.EventHandler(this.menuLoadExcel_Click);
+
+            this.menuLoadGoogle.Text = "Загрузить из Google Table (CSV)";
+            this.menuLoadGoogle.Click += new System.EventHandler(this.menuLoadGoogle_Click);
+
             this.menuRandom.Text = "Сгенерировать данные";
             this.menuRandom.Click += new System.EventHandler(this.menuRandom_Click);
 
-            this.menuExit.Name = "menuExit";
             this.menuExit.Text = "Выход";
             this.menuExit.Click += new System.EventHandler(this.menuExit_Click);
 
-            this.menuCalc.Name = "menuCalc";
-            this.menuCalc.Text = "Рассчитать";
+            // === Остальные меню ===
+            this.menuBuildGraph.Text = "Построить график";
+            this.menuBuildGraph.Click += new System.EventHandler(this.menuBuildGraph_Click);
+
+            this.menuCalc.Text = "Рассчитать интеграл";
             this.menuCalc.Click += new System.EventHandler(this.menuCalc_Click);
 
-            this.menuClear.Name = "menuClear";
             this.menuClear.Text = "Очистить";
             this.menuClear.Click += new System.EventHandler(this.menuClear_Click);
 
-            this.menuHistory.Name = "menuHistory";
             this.menuHistory.Text = "История разбиений";
             this.menuHistory.Click += new System.EventHandler(this.menuShowHistory_Click);
 
-            // ===== поля =====
+            // === Поля ввода ===
             this.lblFunc.AutoSize = true;
             this.lblFunc.Location = new System.Drawing.Point(12, 40);
             this.lblFunc.Text = "f(x) =";
@@ -128,7 +139,7 @@
             this.txtEps.Location = new System.Drawing.Point(390, 69);
             this.txtEps.Size = new System.Drawing.Size(100, 22);
 
-            // ===== grpMethods =====
+            // === Группа методов ===
             this.grpMethods.Location = new System.Drawing.Point(12, 105);
             this.grpMethods.Size = new System.Drawing.Size(478, 100);
             this.grpMethods.Text = "Методы";
@@ -162,7 +173,7 @@
             this.chkSimpson.Text = "Симпсон";
             this.chkSimpson.Checked = true;
 
-            // ===== rtbLog / pictureBox1 =====
+            // === Вывод ===
             this.rtbLog.Location = new System.Drawing.Point(12, 215);
             this.rtbLog.Size = new System.Drawing.Size(478, 420);
             this.rtbLog.Font = new System.Drawing.Font("Consolas", 9F);
@@ -175,7 +186,7 @@
             this.pictureBox1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pictureBox1.BackColor = System.Drawing.Color.White;
 
-            // ===== Form1 =====
+            // === Form1 ===
             this.ClientSize = new System.Drawing.Size(1100, 650);
             this.Controls.Add(this.menuStrip1);
             this.Controls.Add(this.lblFunc);
@@ -195,4 +206,3 @@
         }
     }
 }
-

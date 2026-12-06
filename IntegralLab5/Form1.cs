@@ -149,46 +149,22 @@ namespace IntegralLab5
 
         private static bool TryParseFunction(string src, out Func<double, double> f, out string error)
         {
-            f = null; error = null;
+            f = null;
+            error = null;
             if (string.IsNullOrWhiteSpace(src)) { error = "пустая строка"; return false; }
 
-            string expr = src.Replace("Math.", "").Replace(" ", "");
             try
             {
-                var dt = new DataTable();
-                for (int i = -1; i <= 1; i++)
-                {
-                    var r = dt.Compute(ReplaceX(expr, i.ToString(CultureInfo.InvariantCulture)), "");
-                    Convert.ToDouble(r, CultureInfo.InvariantCulture);
-                }
+                f = ExpressionParser.Compile(src);
+                return true;
             }
-            catch (Exception ex) { error = ex.Message; return false; }
-
-            f = x =>
+            catch (Exception ex)
             {
-                var dt = new DataTable();
-                string e = ReplaceX(expr, x.ToString("R", CultureInfo.InvariantCulture));
-                return Convert.ToDouble(dt.Compute(e, ""), CultureInfo.InvariantCulture);
-            };
-            return true;
+                error = ex.Message;
+                return false;
+            }
         }
 
-        private static string ReplaceX(string expr, string val)
-        {
-            var sb = new System.Text.StringBuilder();
-            for (int i = 0; i < expr.Length; i++)
-            {
-                char c = expr[i];
-                if (c == 'x' || c == 'X')
-                {
-                    bool leftOk = i == 0 || !char.IsLetterOrDigit(expr[i - 1]);
-                    bool rightOk = i == expr.Length - 1 || !char.IsLetterOrDigit(expr[i + 1]);
-                    if (leftOk && rightOk) { sb.Append('(').Append(val).Append(')'); continue; }
-                }
-                sb.Append(c);
-            }
-            return sb.ToString();
-        }
 
         private static bool FunctionDefinedOnInterval(Func<double, double> f,
             double a, double b, out string err)
